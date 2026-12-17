@@ -134,5 +134,52 @@ if __name__ == "__main__":
         print(f"  Least bad hour: {lb['time']} -> score: {lb['exposure_score']}")
 
 """
-            
+
+def rank_spots(spots,activity="walk",safety_mode=True,is_daylight=True):
+    ranked_spots = []
+
+    for row in spots:
+        road_penalty = (1 - min(row['road_buffer_m'],300)/300) * 10
+        green_penalty = 10 - row['green_score']
+
+        safety_penalty=0
+        activity_penalty=0
+
+        if (safety_mode and not is_daylight):
+            safety_penalty = 10 - row['safety_score']
+
+        if (activity not in row['best_for']):
+            activity_penalty = 50
+
+        spot_score = round(
+            road_penalty + green_penalty + safety_penalty + activity_penalty, 2
+        )
+
+        ranked_spots.append({**row,"spot_score":spot_score})
+
+    ranked_spots.sort(key=lambda r: r['spot_score'])
+
+    return ranked_spots
+
+"""Testing 3
+
+import json
+from pathlib import Path
+
+if __name__ == "__main__":
+    spots_path = Path(__file__).resolve().parent / "data" / "spots.json"
+    with spots_path.open("r", encoding="utf-8") as f:
+        spots = json.load(f)
+
+    # If your JSON is wrapped in a key like {"spots": [...]}, unwrap it:
+    if isinstance(spots, dict) and "spots" in spots:
+        spots = spots["spots"]
+
+    ranked = rank_spots(spots, activity="cycling", safety_mode=True, is_daylight=True)
+
+    for idx, park in enumerate(ranked, start=1):
+        name = park.get("name") or park.get("park_name") or f"Spot {idx}"
+        print(f"{idx}. {name} -> spot_score: {park['spot_score']}")
+
+"""
 
