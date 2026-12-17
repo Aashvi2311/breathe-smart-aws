@@ -1,0 +1,212 @@
+[
+  {
+    "city": "Noida",
+    "name": "Ved Van Park (Sector 78)",
+    "lat": 28.5629,
+    "lon": 77.3891,
+    "green_score": 8,
+    "safety_score": 7,
+    "best_for": [
+      "walk",
+      "shoot",
+      "sit_park",
+      "picnic",
+      "yoga",
+      "brisk_walk"
+    ]
+  },
+  {
+    "city": "Noida",
+    "name": "Meghdootam Park (Sector 50)",
+    "lat": 28.5753,
+    "lon": 77.3729,
+    "green_score": 8,
+    "safety_score": 8,
+    "best_for": [
+      "walk",
+      "run",
+      "shoot",
+      "sit_park",
+      "picnic",
+      "yoga",
+      "brisk_walk",
+      "jog"
+    ]
+  },
+  {
+    "city": "Noida",
+    "name": "Okhla Bird Sanctuary (Sector 95)",
+    "lat": 28.5656,
+    "lon": 77.3157,
+    "green_score": 10,
+    "safety_score": 3,
+    "best_for": [
+      "walk",
+      "run",
+      "shoot",
+      "brisk_walk",
+      "jog"
+    ]
+  },
+  {
+    "city": "Noida",
+    "name": "Noida Botanical Garden (Sector 38A)",
+    "lat": 28.5642,
+    "lon": 77.3348,
+    "green_score": 9,
+    "safety_score": 6,
+    "best_for": [
+      "walk",
+      "run",
+      "shoot",
+      "sit_park",
+      "yoga",
+      "brisk_walk",
+      "jog"
+    ]
+  },
+  {
+    "city": "Noida",
+    "name": "Biodiversity Park (Sector 91)",
+    "lat": 28.5129,
+    "lon": 77.3989,
+    "green_score": 9,
+    "safety_score": 4,
+    "best_for": [
+      "walk",
+      "run",
+      "shoot",
+      "sit_park",
+      "yoga",
+      "brisk_walk",
+      "jog"
+    ]
+  },
+  {
+    "city": "Noida",
+    "name": "Surajpur Bird Sanctuary",
+    "lat": 28.5238,
+    "lon": 77.4952,
+    "green_score": 10,
+    "safety_score": 3,
+    "best_for": [
+      "walk",
+      "shoot",
+      "brisk_walk",
+      "cycle"
+    ]
+  },
+  {
+    "city": "Noida",
+    "name": "Noida Stadium Track (Sector 21A)",
+    "lat": 28.5881,
+    "lon": 77.3401,
+    "green_score": 7,
+    "safety_score": 9,
+    "best_for": [
+      "run",
+      "sports",
+      "walk",
+      "brisk_walk",
+      "cycle",
+      "jog",
+      "hiit_sprint"
+    ]
+  },
+  {
+    "city": "Noida",
+    "name": "D Park (Sector 62)",
+    "lat": 28.6171,
+    "lon": 77.3644,
+    "green_score": 7,
+    "safety_score": 8,
+    "best_for": [
+      "walk",
+      "run",
+      "sports",
+      "sit_park",
+      "yoga",
+      "brisk_walk",
+      "jog"
+    ]
+  },
+  {
+    "city": "Noida",
+    "name": "Sector 93A Park",
+    "lat": 28.5208,
+    "lon": 77.3796,
+    "green_score": 7,
+    "safety_score": 7,
+    "best_for": [
+      "walk",
+      "run",
+      "sit_park",
+      "picnic",
+      "yoga",
+      "brisk_walk",
+      "jog"
+    ]
+  },
+  {
+    "city": "Noida",
+    "name": "Triphala Park (Sector 61)",
+    "lat": 28.5951,
+    "lon": 77.3687,
+    "green_score": 6,
+    "safety_score": 8,
+    "best_for": [
+      "walk",
+      "shoot",
+      "sit_park",
+      "yoga",
+      "brisk_walk"
+    ]
+  },
+  {
+    "city": "Noida",
+    "name": "A-Block Park (Sector 52)",
+    "lat": 28.586,
+    "lon": 77.3655,
+    "green_score": 5,
+    "safety_score": 8,
+    "best_for": [
+      "walk",
+      "sit_park",
+      "yoga",
+      "brisk_walk"
+    ]
+  },
+  {
+    "city": "Noida",
+    "name": "Central Park (Sector 4, Vaishali)",
+    "lat": 28.6475,
+    "lon": 77.3427,
+    "green_score": 6,
+    "safety_score": 8,
+    "best_for": [
+      "walk",
+      "sports",
+      "sit_park",
+      "picnic",
+      "yoga",
+      "brisk_walk",
+      "jog"
+    ]
+  },
+  {
+    "city": "Noida",
+    "name": "Sector 108 Butterfly Park",
+    "lat": 28.5224,
+    "lon": 77.3772,
+    "green_score": 7,
+    "safety_score": 6,
+    "best_for": [
+      "walk",
+      "sports",
+      "sit_park",
+      "picnic",
+      "yoga",
+      "brisk_walk"
+    ]
+  }
+]
