@@ -1,16 +1,95 @@
+import json
+import os
+from datetime import datetime, timezone
 from pathlib import Path
+from typing import Any
+
+import boto3
 import requests
+from botocore.exceptions import BotoCoreError, ClientError
 
 NOIDA_LAT = 28.5355
 NOIDA_LON = 77.3910
 
+S3_ENDPOINT_URL = os.getenv("S3_ENDPOINT_URL", "http://localhost:4566")
+S3_BUCKET_NAME = os.getenv("S3_BUCKET_NAME", "breath-smart-snapshots-noida")
+AWS_REGION = os.getenv("AWS_DEFAULT_REGION", "ap-south-1")
+LATEST_KEY = "snapshots/latest.json"
+FETCH_TIMEOUT = float(os.getenv("OPEN_METEO_TIMEOUT", "10"))
 
-def fetch_hourly_data(
+
+def _get_s3_client():
+    return boto3.client(
+        "s3",
+        endpoint_url=S3_ENDPOINT_URL,
+        region_name=AWS_REGION,
+        aws_access_key_id=os.getenv("AWS_ACCESS_KEY_ID", "test"),
+        aws_secret_access_key=os.getenv("AWS_SECRET_ACCESS_KEY", "test"),
+    )
+
+
+def save_snapshot_to_s3(payload: list[dict[str, Any]], prefix: str = "snapshots") -> str | None:
+    """Upload latest and timestamped JSON snapshots to S3/LocalStack."""
+    body = json.dumps(payload, default=str).encode("utf-8")
+    stamp = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H-%MZ")
+    dated_key = f"{prefix}/{stamp}.json"
+    latest_key = f"{prefix}/latest.json"
+
+    try:
+        s3 = _get_s3_client()
+        s3.put_object(
+            Bucket=S3_BUCKET_NAME,
+            Key=dated_key,
+            Body=body,
+            ContentType="application/json",
+        )
+        s3.put_object(
+            Bucket=S3_BUCKET_NAME,
+            Key=latest_key,
+            Body=body,
+            ContentType="application/json",
+        )
+        return latest_key
+    except (BotoCoreError, ClientError, OSError) as exc:
+        print(f"[s3] snapshot upload skipped: {exc}")
+        return None
+
+
+def load_latest_snapshot_from_s3(key: str = LATEST_KEY) -> list[dict[str, Any]] | None:
+    """Download the latest cached JSON snapshot from S3/LocalStack."""
+    try:
+        s3 = _get_s3_client()
+        response = s3.get_object(Bucket=S3_BUCKET_NAME, Key=key)
+        raw = response["Body"].read().decode("utf-8")
+        data = json.loads(raw)
+        return data if isinstance(data, list) else None
+    except (BotoCoreError, ClientError, OSError, json.JSONDecodeError) as exc:
+        print(f"[s3] snapshot fallback failed: {exc}")
+        return None
+
+
+def fetch_with_s3_cache(fetch_live_fn, *args, **kwargs) -> list[dict[str, Any]]:
+    """Call your existing live fetcher, cache on success, and fall back to S3 on failure."""
+    try:
+        data = fetch_live_fn(*args, **kwargs)
+        if not data:
+            raise ValueError("Open-Meteo returned empty hourly records")
+        save_snapshot_to_s3(data)
+        return data
+    except Exception as exc:
+        print(f"[fetcher] live fetch failed ({exc}), trying S3 snapshot fallback")
+        cached = load_latest_snapshot_from_s3()
+        if cached is not None:
+            return cached
+        raise
+
+
+def _fetch_open_meteo_hourly(
     lat: float = NOIDA_LAT,
     lon: float = NOIDA_LON,
     timezone: str = "Asia/Kolkata",
     forecast_days: int = 1,
-    timeout: int = 10,
+    timeout: float = FETCH_TIMEOUT,
 ) -> list[dict]:
     aq_url = "https://air-quality-api.open-meteo.com/v1/air-quality"
     wx_url = "https://api.open-meteo.com/v1/forecast"
@@ -68,3 +147,21 @@ def fetch_hourly_data(
         })
 
     return records
+
+
+def fetch_hourly_data(
+    lat: float = NOIDA_LAT,
+    lon: float = NOIDA_LON,
+    timezone: str = "Asia/Kolkata",
+    forecast_days: int = 1,
+    timeout: float = FETCH_TIMEOUT,
+) -> list[dict]:
+    """Public entrypoint kept compatible with api.py, backed by S3/LocalStack snapshot cache."""
+    return fetch_with_s3_cache(
+        _fetch_open_meteo_hourly,
+        lat=lat,
+        lon=lon,
+        timezone=timezone,
+        forecast_days=forecast_days,
+        timeout=timeout,
+    )
