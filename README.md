@@ -1,6 +1,6 @@
-# Breath Smart
+# Breathe Smart
 
-Breath Smart is an air quality and outdoor activity planner built for Noida. While tackling air pollution is critical, people cannot simply stop going outside—many daily routines, errands, and activities are only possible outdoors. Breath Smart helps you make the safest choice for the trips you have to take.
+Breathe Smart is an air quality and outdoor activity planner built for Noida. While tackling air pollution is critical, people cannot simply stop going outside—many daily routines, errands, and activities are only possible outdoors. Breath Smart helps you make the safest choice for the trips you have to take.
 
 ## Problem Statement
 
@@ -8,7 +8,7 @@ Most air quality apps only give a single daily AQI number and tell you to stay i
 
 ## Solution
 
-Breath Smart recommends the **best possible time window** and **safest nearby locations** for going outside by combining:
+Breathe Smart recommends the **best possible time window** and **safest nearby locations** for going outside by combining:
 - **Hourly Air Quality & Weather:** Tracks US AQI, wind speed, rain, and daylight hour by hour to suggest lower-exposure times instead of just a daily average.
 - **Safety for Women & Well-Lit Areas:** Factors in safe daylight/active hours and prioritizes well-lit locations.
 - **Greenery & Distance from Road Pollution:** Ranks outdoor spots (`spots.json`) that have more greenery and sit farther away from heavy traffic and road emissions using Overpass API proximity buffers.
@@ -50,19 +50,7 @@ Make sure Docker Desktop is running, then verify the LocalStack container is hea
 
 docker ps --filter "name=localstack"
 
-### 2. Environment Variables (Optional)
-`fetcher.py` includes sensible defaults for local development, which you can override via environment variables:
-
-| Variable | Default | Description |
-| :--- | :--- | :--- |
-| `S3_ENDPOINT_URL` | `http://localhost:4566` | LocalStack or AWS S3 endpoint |
-| `S3_BUCKET_NAME` | `breath-smart-snapshots-noida` | S3 bucket for JSON snapshots |
-| `AWS_DEFAULT_REGION` | `ap-south-1` | AWS region |
-| `AWS_ACCESS_KEY_ID` | `test` | Dummy credential for LocalStack |
-| `AWS_SECRET_ACCESS_KEY` | `test` | Dummy credential for LocalStack |
-| `OPEN_METEO_TIMEOUT` | `10` | Timeout (seconds) for live Open-Meteo requests |
-
-### 3. Run the App
+### 2. Run the App
 Start the backend server with Uvicorn:
 
 uvicorn api:app --reload
