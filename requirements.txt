@@ -1,0 +1,6 @@
+requests
+streamlit>=1.50.0
+pandas
+altair
+fastapi
+uvicorn
