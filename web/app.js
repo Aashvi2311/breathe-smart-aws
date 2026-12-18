@@ -203,10 +203,18 @@
       els.tip.hidden = false;
       const card = els.chart.parentElement.getBoundingClientRect();
       const r = rect.getBoundingClientRect();
-      let left = r.left - card.left + r.width / 2 - els.tip.offsetWidth / 2;
-      left = Math.max(8, Math.min(left, card.width - els.tip.offsetWidth - 8));
-      let top = r.top - card.top - els.tip.offsetHeight - 10;
-      if (top < 8) top = r.bottom - card.top + 10;
+      const tw = els.tip.offsetWidth, th = els.tip.offsetHeight;
+      let left = r.left - card.left + r.width / 2 - tw / 2;
+      left = Math.max(8, Math.min(left, card.width - tw - 8));
+      let top = r.top - card.top - th - 10;
+      if (top < 8) {
+        // Not enough room above a tall bar: put the tooltip beside it, inside the card.
+        left = r.right - card.left + 10;
+        if (left + tw > card.width - 8) left = r.left - card.left - tw - 10;
+        left = Math.max(8, left);
+        top = r.top - card.top;
+      }
+      top = Math.max(8, Math.min(top, card.height - th - 8));
       els.tip.style.left = left + "px";
       els.tip.style.top = top + "px";
     };
@@ -237,7 +245,7 @@
         </div>
         <h3>${esc(s.name)}</h3>
         <div class="park-score">${fmt(s.spot_score)}<small>spot score</small></div>
-        <div class="meters">${bar("green", "Green", s.green_score)}${bar("safety", "Safety", s.safety_score)}</div>
+        <div class="meters">${bar("green", "Green", s.green_score)}${bar("meter-safety", "Safety", s.safety_score)}</div>
         <div class="tags">${(s.best_for || []).map((t, j) =>
           `<span class="tag ${t === state.activity ? "match" : "c" + (j % 4)}">${esc(pretty(t))}</span>`).join("")}</div>
       </article>`;
