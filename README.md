@@ -31,7 +31,7 @@ Breathe Smart recommends the **best possible time window** and **safest nearby l
 ## Project Structure
 
 ```text
-Breath-Smart/
+Breathe-Smart/
 │
 ├── data/
 │   └── spots.json              # Outdoor location metadata
