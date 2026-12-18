@@ -1,5 +1,6 @@
 import json
 import time
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
 from fastapi import FastAPI, Query
@@ -12,6 +13,9 @@ from score import ACTIVITY_MULTIPLIER, PROFILE_CEILING, plan_outing, score_hours
 BASE_DIR = Path(__file__).resolve().parent
 SPOTS_PATH = BASE_DIR / "data" / "spots.json"
 CACHE_TTL_SECONDS = 900
+TOP_N = 5
+# Fixed UTC+05:30 offset: avoids needing the tz database (e.g. on Windows).
+IST = timezone(timedelta(hours=5, minutes=30))
 
 app = FastAPI(title="Breath Smart API")
 
@@ -32,6 +36,22 @@ def get_hourly(refresh: bool) -> list[dict]:
         _cache["records"] = fetch_hourly_data()
         _cache["fetched_at"] = time.time()
     return _cache["records"]
+
+
+def upcoming_hours(all_hours: list[dict], now_ist: datetime) -> list[dict]:
+    """Current hour and later (IST). Falls back to every hour if none match."""
+    hour_start = now_ist.replace(minute=0, second=0, microsecond=0, tzinfo=None)
+    upcoming = []
+    for h in all_hours:
+        try:
+            ts = datetime.fromisoformat(h["timestamp"])
+        except (KeyError, TypeError, ValueError):
+            continue
+        if ts.tzinfo is not None:
+            ts = ts.astimezone(IST).replace(tzinfo=None)
+        if ts >= hour_start:
+            upcoming.append(h)
+    return upcoming or all_hours
 
 
 @app.get("/api/meta")
@@ -62,7 +82,23 @@ def plan(
         activity=activity,
         safety_mode=safety_mode,
     )
-    return {**result, "all_hours": all_hours}
+
+    now_ist = datetime.now(IST)
+    ranked_upcoming = sorted(
+        upcoming_hours(all_hours, now_ist),
+        key=lambda h: (h["exposure_score"], h["us_aqi"], h["time"]),
+    )
+    top_hours = [
+        {**h, "within_ceiling": h["exposure_score"] <= result["ceiling"]}
+        for h in ranked_upcoming[:TOP_N]
+    ]
+
+    return {
+        **result,
+        "all_hours": all_hours,
+        "top_hours": top_hours,
+        "as_of_ist": now_ist.isoformat(timespec="minutes"),
+    }
 
 
 # Must stay after the /api routes so it doesn't shadow them.
