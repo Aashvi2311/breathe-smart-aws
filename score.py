@@ -175,7 +175,7 @@ if __name__ == "__main__":
     if isinstance(spots, dict) and "spots" in spots:
         spots = spots["spots"]
 
-    ranked = rank_spots(spots, activity="cycling", safety_mode=True, is_daylight=True)
+    ranked = rank_spots(spots, activity="cycle", safety_mode=True, is_daylight=True)
 
     for idx, park in enumerate(ranked, start=1):
         name = park.get("name") or park.get("park_name") or f"Spot {idx}"
@@ -183,3 +183,35 @@ if __name__ == "__main__":
 
 """
 
+from fetcher import fetch_hourly_data
+
+def plan_outing(
+    spots,
+    hourly_records=None,
+    profile="normal",
+    activity="walk",
+    safety_mode=True,
+    is_daylight=True,
+):
+    if hourly_records is None:
+        hourly_records = fetch_hourly_data()
+
+    hours_scored = score_hours(hourly_records, activity, safety_mode)
+    hours_plan = safe_hours_list(hours_scored, profile)
+
+    if hours_plan["indoor_fallback"]:
+        ranked_spots = []
+    else:
+        best_hour = hours_plan["safe_hours"][0]
+        effective_daylight = best_hour.get("is_daylight", is_daylight)
+        ranked_spots = rank_spots(
+            spots,
+            activity=activity,
+            safety_mode=safety_mode,
+            is_daylight=effective_daylight,
+        )
+
+    return {
+        **hours_plan,
+        "ranked_spots": ranked_spots,
+    }
