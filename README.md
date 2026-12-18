@@ -30,23 +30,28 @@ Breathe Smart recommends the **best possible time window** and **safest nearby l
 
 ## Project Structure
 
-Breathe-Smart/
+```text
+Breath-Smart/
 │
-├── api.py                  # Backend API serving hourly scores and rankings
+├── data/
+│   └── spots.json              # Outdoor location metadata
 │
-├── fetcher.py              # Open-Meteo fetcher with S3 snapshot caching
+├── web/
+│   ├── img/                    # Website images and assets
+│   ├── app.js                  # Main frontend logic
+│   ├── home.js                 # Homepage functionality
+│   ├── index.html              # Main homepage
+│   ├── planner.html            # Outdoor activity planner
+│   └── styles.css              # Frontend styling
 │
-├── fetch_road_buffers.py   # Fetches road proximity data via Overpass API
-│
-├── spots.json              # Outdoor location metadata
-│                             (greenery, lighting, safety, suitability)
-│
-├── static/                 # Frontend assets
-│   ├── index.html
-│   ├── style.css
-│   └── script.js
-│
-└── README.md               # Project documentation
+├── api.py                      # FastAPI backend
+├── fetch_road_buffers.py       # Road proximity data via Overpass API
+├── fetcher.py                  # Open-Meteo fetching and S3 caching
+├── requirements.txt            # Python dependencies
+├── score.py                    # Activity and location scoring logic
+├── spots_raw.json              # Raw outdoor location data
+└── test.py                     # Testing scripts
+```
 
 ## Prerequisites
 
