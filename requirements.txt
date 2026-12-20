@@ -4,3 +4,4 @@ pandas
 altair
 fastapi
 uvicorn
+boto3
