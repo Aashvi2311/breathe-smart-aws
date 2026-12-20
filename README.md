@@ -1,6 +1,7 @@
 # Breathe Smart
 
-**Live demo:** https://breathe-smart-aws.onrender.com/
+- **Demo Video:** https://youtu.be/rs8JktPNtsk
+- **Live demo:** https://breathe-smart-aws.onrender.com/
 - The hosted demo runs without the S3 cache. Caching and offline fallback are demonstrated locally (see below).
 
 Breathe Smart is an air quality and outdoor activity planner built for Noida. While tackling air pollution is critical, people cannot simply stop going outside. Many daily routines, errands, and activities are only possible outdoors. Breathe Smart helps you make the safest choice for the trips you have to take.
