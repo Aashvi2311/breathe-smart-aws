@@ -1,0 +1,194 @@
+[
+  {
+    "time": "00:00",
+    "timestamp": "2026-12-28T00:00",
+    "us_aqi": 227.0,
+    "wind_kmh": 3.1,
+    "rain_mm": 0.3,
+    "is_daylight": false
+  },
+  {
+    "time": "01:00",
+    "timestamp": "2026-12-28T01:00",
+    "us_aqi": 229.0,
+    "wind_kmh": 8.3,
+    "rain_mm": 0.6,
+    "is_daylight": false
+  },
+  {
+    "time": "02:00",
+    "timestamp": "2026-12-28T02:00",
+    "us_aqi": 230.0,
+    "wind_kmh": 8.4,
+    "rain_mm": 0.3,
+    "is_daylight": false
+  },
+  {
+    "time": "03:00",
+    "timestamp": "2026-12-28T03:00",
+    "us_aqi": 231.0,
+    "wind_kmh": 10.7,
+    "rain_mm": 0.2,
+    "is_daylight": false
+  },
+  {
+    "time": "04:00",
+    "timestamp": "2026-12-28T04:00",
+    "us_aqi": 231.0,
+    "wind_kmh": 11.0,
+    "rain_mm": 0.1,
+    "is_daylight": false
+  },
+  {
+    "time": "05:00",
+    "timestamp": "2026-12-28T05:00",
+    "us_aqi": 228.0,
+    "wind_kmh": 10.6,
+    "rain_mm": 1.0,
+    "is_daylight": false
+  },
+  {
+    "time": "06:00",
+    "timestamp": "2026-12-28T06:00",
+    "us_aqi": 225.0,
+    "wind_kmh": 11.2,
+    "rain_mm": 0.5,
+    "is_daylight": false
+  },
+  {
+    "time": "07:00",
+    "timestamp": "2026-12-28T07:00",
+    "us_aqi": 220.0,
+    "wind_kmh": 10.4,
+    "rain_mm": 0.2,
+    "is_daylight": true
+  },
+  {
+    "time": "08:00",
+    "timestamp": "2026-12-28T08:00",
+    "us_aqi": 214.0,
+    "wind_kmh": 8.8,
+    "rain_mm": 0.1,
+    "is_daylight": true
+  },
+  {
+    "time": "09:00",
+    "timestamp": "2026-12-28T09:00",
+    "us_aqi": 209.0,
+    "wind_kmh": 9.4,
+    "rain_mm": 0.0,
+    "is_daylight": true
+  },
+  {
+    "time": "10:00",
+    "timestamp": "2026-12-28T10:00",
+    "us_aqi": 206.0,
+    "wind_kmh": 9.6,
+    "rain_mm": 0.0,
+    "is_daylight": true
+  },
+  {
+    "time": "11:00",
+    "timestamp": "2026-12-28T11:00",
+    "us_aqi": 203.0,
+    "wind_kmh": 10.7,
+    "rain_mm": 0.0,
+    "is_daylight": true
+  },
+  {
+    "time": "12:00",
+    "timestamp": "2026-12-28T12:00",
+    "us_aqi": 200.0,
+    "wind_kmh": 7.3,
+    "rain_mm": 0.0,
+    "is_daylight": true
+  },
+  {
+    "time": "13:00",
+    "timestamp": "2026-12-28T13:00",
+    "us_aqi": 198.0,
+    "wind_kmh": 6.1,
+    "rain_mm": 0.0,
+    "is_daylight": true
+  },
+  {
+    "time": "14:00",
+    "timestamp": "2026-12-28T14:00",
+    "us_aqi": 197.0,
+    "wind_kmh": 6.1,
+    "rain_mm": 0.1,
+    "is_daylight": true
+  },
+  {
+    "time": "15:00",
+    "timestamp": "2026-12-28T15:00",
+    "us_aqi": 195.0,
+    "wind_kmh": 6.0,
+    "rain_mm": 0.0,
+    "is_daylight": true
+  },
+  {
+    "time": "16:00",
+    "timestamp": "2026-12-28T16:00",
+    "us_aqi": 194.0,
+    "wind_kmh": 6.8,
+    "rain_mm": 0.1,
+    "is_daylight": true
+  },
+  {
+    "time": "17:00",
+    "timestamp": "2026-12-28T17:00",
+    "us_aqi": 192.0,
+    "wind_kmh": 7.5,
+    "rain_mm": 0.0,
+    "is_daylight": true
+  },
+  {
+    "time": "18:00",
+    "timestamp": "2026-12-28T18:00",
+    "us_aqi": 189.0,
+    "wind_kmh": 8.8,
+    "rain_mm": 0.0,
+    "is_daylight": false
+  },
+  {
+    "time": "19:00",
+    "timestamp": "2026-12-28T19:00",
+    "us_aqi": 185.0,
+    "wind_kmh": 8.2,
+    "rain_mm": 0.0,
+    "is_daylight": false
+  },
+  {
+    "time": "20:00",
+    "timestamp": "2026-12-28T20:00",
+    "us_aqi": 181.0,
+    "wind_kmh": 8.0,
+    "rain_mm": 0.0,
+    "is_daylight": false
+  },
+  {
+    "time": "21:00",
+    "timestamp": "2026-12-28T21:00",
+    "us_aqi": 176.0,
+    "wind_kmh": 9.6,
+    "rain_mm": 0.0,
+    "is_daylight": false
+  },
+  {
+    "time": "22:00",
+    "timestamp": "2026-12-28T22:00",
+    "us_aqi": 172.0,
+    "wind_kmh": 10.1,
+    "rain_mm": 0.0,
+    "is_daylight": false
+  },
+  {
+    "time": "23:00",
+    "timestamp": "2026-12-28T23:00",
+    "us_aqi": 167.0,
+    "wind_kmh": 10.6,
+    "rain_mm": 0.0,
+    "is_daylight": false
+  }
+]
