@@ -1,31 +1,44 @@
 import json
 import os
+import time
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
 
 import boto3
 import requests
+from botocore.config import Config
 from botocore.exceptions import BotoCoreError, ClientError
 
 NOIDA_LAT = 28.5355
 NOIDA_LON = 77.3910
 
-S3_ENDPOINT_URL = os.getenv("S3_ENDPOINT_URL", "http://localhost:4566")
+S3_ENDPOINT_URL = os.getenv("S3_ENDPOINT_URL", "http://localhost:4566").strip()
 S3_BUCKET_NAME = os.getenv("S3_BUCKET_NAME", "breath-smart-snapshots-noida")
 AWS_REGION = os.getenv("AWS_DEFAULT_REGION", "ap-south-1")
 LATEST_KEY = "snapshots/latest.json"
 FETCH_TIMEOUT = float(os.getenv("OPEN_METEO_TIMEOUT", "10"))
 
+LOCAL_FALLBACK_PATH = Path(__file__).resolve().parent / "fallback_snapshot.json"
+CACHE_TTL_SECONDS = int(os.getenv("CACHE_TTL_SECONDS", "900"))  # 15 minutes
+_MEM_CACHE: dict[tuple[float, float, str, int], tuple[float, list[dict[str, Any]]]] = {}
+
+_S3_CONFIG = Config(connect_timeout=3, read_timeout=5, retries={"max_attempts": 1})
+
 
 def _get_s3_client():
-    return boto3.client(
-        "s3",
-        endpoint_url=S3_ENDPOINT_URL,
-        region_name=AWS_REGION,
-        aws_access_key_id=os.getenv("AWS_ACCESS_KEY_ID", "test"),
-        aws_secret_access_key=os.getenv("AWS_SECRET_ACCESS_KEY", "test"),
-    )
+    kwargs: dict[str, Any] = {
+        "region_name": AWS_REGION,
+        "config": _S3_CONFIG,
+    }
+    if S3_ENDPOINT_URL:
+        kwargs["endpoint_url"] = S3_ENDPOINT_URL
+        kwargs["aws_access_key_id"] = os.getenv("AWS_ACCESS_KEY_ID", "test")
+        kwargs["aws_secret_access_key"] = os.getenv("AWS_SECRET_ACCESS_KEY", "test")
+    elif os.getenv("AWS_ACCESS_KEY_ID") and os.getenv("AWS_SECRET_ACCESS_KEY"):
+        kwargs["aws_access_key_id"] = os.getenv("AWS_ACCESS_KEY_ID")
+        kwargs["aws_secret_access_key"] = os.getenv("AWS_SECRET_ACCESS_KEY")
+    return boto3.client("s3", **kwargs)
 
 
 def save_snapshot_to_s3(payload: list[dict[str, Any]], prefix: str = "snapshots") -> str | None:
@@ -68,19 +81,56 @@ def load_latest_snapshot_from_s3(key: str = LATEST_KEY) -> list[dict[str, Any]] 
         return None
 
 
+def load_local_fallback_snapshot(path: Path = LOCAL_FALLBACK_PATH) -> list[dict[str, Any]] | None:
+    """Load the committed static JSON snapshot when both live API and S3 are unavailable."""
+    try:
+        data = json.loads(path.read_text(encoding="utf-8"))
+        return data if isinstance(data, list) else None
+    except (OSError, json.JSONDecodeError) as exc:
+        print(f"[fallback] local file read failed: {exc}")
+        return None
+
+
+def _cache_key(kwargs: dict[str, Any]) -> tuple[float, float, str, int]:
+    return (
+        round(float(kwargs.get("lat", NOIDA_LAT)), 4),
+        round(float(kwargs.get("lon", NOIDA_LON)), 4),
+        str(kwargs.get("timezone", "Asia/Kolkata")),
+        int(kwargs.get("forecast_days", 1)),
+    )
+
+
 def fetch_with_s3_cache(fetch_live_fn, *args, **kwargs) -> list[dict[str, Any]]:
-    """Call your existing live fetcher, cache on success, and fall back to S3 on failure."""
+    """Use memory cache -> live API (+ S3 save) -> S3 fallback -> local JSON fallback."""
+    key = _cache_key(kwargs)
+    now = time.monotonic()
+
+    cached_entry = _MEM_CACHE.get(key)
+    if cached_entry is not None:
+        cached_ts, cached_data = cached_entry
+        if (now - cached_ts) < CACHE_TTL_SECONDS:
+            return cached_data
+
     try:
         data = fetch_live_fn(*args, **kwargs)
         if not data:
             raise ValueError("Open-Meteo returned empty hourly records")
+        _MEM_CACHE[key] = (now, data)
         save_snapshot_to_s3(data)
         return data
     except Exception as exc:
         print(f"[fetcher] live fetch failed ({exc}), trying S3 snapshot fallback")
-        cached = load_latest_snapshot_from_s3()
-        if cached is not None:
-            return cached
+        s3_cached = load_latest_snapshot_from_s3()
+        if s3_cached is not None:
+            _MEM_CACHE[key] = (now, s3_cached)
+            return s3_cached
+
+        local_cached = load_local_fallback_snapshot()
+        if local_cached is not None:
+            print("[fallback] serving committed fallback_snapshot.json")
+            _MEM_CACHE[key] = (now, local_cached)
+            return local_cached
+
         raise
 
 
@@ -156,7 +206,7 @@ def fetch_hourly_data(
     forecast_days: int = 1,
     timeout: float = FETCH_TIMEOUT,
 ) -> list[dict]:
-    """Public entrypoint kept compatible with api.py, backed by S3/LocalStack snapshot cache."""
+    """Public entrypoint kept compatible with api.py, backed by memory/S3/local snapshot cache."""
     return fetch_with_s3_cache(
         _fetch_open_meteo_hourly,
         lat=lat,
